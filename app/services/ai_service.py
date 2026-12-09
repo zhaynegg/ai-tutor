@@ -14,7 +14,7 @@ class AIService:
     @property
     def client(self):
         if not settings.GROQ_API_KEY:
-            raise RuntimeError("AI не настроен: добавьте GROQ_API_KEY")
+            raise RuntimeError("AI бапталмаған: GROQ_API_KEY қосыңыз")
         if self._client is None:
             self._client = Groq(api_key=settings.GROQ_API_KEY, timeout=30, max_retries=1)
         return self._client
@@ -38,7 +38,7 @@ class AIService:
             response = self.client.chat.completions.create(**options)
             content = response.choices[0].message.content
             if not content:
-                raise HTTPException(status_code=503, detail="AI вернул пустой ответ. Попробуйте ещё раз.")
+                raise HTTPException(status_code=503, detail="AI бос жауап қайтарды. Қайталап көріңіз.")
             return content
         except HTTPException:
             raise
@@ -52,15 +52,15 @@ class AIService:
                 settings.GROQ_MODEL, status, code, type(error).__name__,
             )
             if status == 404 or code == "model_not_found":
-                message = "Модель AI недоступна. Администратору нужно проверить GROQ_MODEL и доступ к модели в Groq."
+                message = "AI моделі қолжетімсіз. Әкімші GROQ_MODEL мен Groq-тағы модельге рұқсатты тексеруі керек."
             elif status in (401, 403):
-                message = "AI недоступен: администратору нужно проверить ключ и разрешения Groq."
+                message = "AI қолжетімсіз: әкімші Groq кілті мен рұқсаттарын тексеруі керек."
             elif status == 429:
-                raise HTTPException(status_code=429, detail="Превышен лимит запросов AI. Попробуйте позже.") from error
+                raise HTTPException(status_code=429, detail="AI сұраныстарының шегіне жетті. Кейінірек қайталап көріңіз.") from error
             elif not settings.GROQ_API_KEY:
-                message = "AI не настроен: администратору нужно добавить GROQ_API_KEY."
+                message = "AI бапталмаған: әкімші GROQ_API_KEY қосуы керек."
             else:
-                message = "Сервис AI временно недоступен. Попробуйте позже."
+                message = "AI сервисі уақытша қолжетімсіз. Кейінірек қайталап көріңіз."
             raise HTTPException(status_code=503, detail=message) from error
 
     def _send_request(self, system_prompt: str, user_message: str) -> str:
@@ -74,7 +74,8 @@ class AIService:
 
         system_prompt = """Ты — преподаватель программирования.
 Генерируй задания строго в формате JSON.
-Не добавляй ничего лишнего — только чистый JSON без пояснений."""
+Не добавляй ничего лишнего — только чистый JSON без пояснений.
+Все текстовые поля пиши на казахском языке."""
 
         user_message = f"""Создай задание по теме "{topic}"
 для уровня "{difficulty}" на языке {language}.
@@ -82,7 +83,7 @@ class AIService:
 Верни JSON строго в таком формате:
 {{
     "title": "Название задания",
-    "description": "Подробное описание задания на русском",
+    "description": "Подробное описание задания на казахском языке",
     "hints": ["подсказка 1", "подсказка 2", "подсказка 3"],
     "expected_output": "Что должна вывести программа"
 }}"""
@@ -91,13 +92,14 @@ class AIService:
         try:
             return json.loads(self._clean_json(raw))
         except (ValueError, TypeError) as error:
-            raise HTTPException(status_code=503, detail="AI вернул некорректный ответ. Попробуйте ещё раз.") from error
+            raise HTTPException(status_code=503, detail="AI дұрыс емес жауап қайтарды. Қайталап көріңіз.") from error
 
     def check_code(self, task: str, code: str) -> dict:
         """Проверяет код студента и даёт обратную связь."""
 
         system_prompt = """Ты — строгий но добрый преподаватель Python.
-Проверяй код объективно. Отвечай строго в формате JSON без лишнего текста."""
+Проверяй код объективно. Отвечай строго в формате JSON без лишнего текста.
+Все текстовые поля пиши на казахском языке."""
 
         user_message = f"""Задание: {task}
 
@@ -110,7 +112,7 @@ class AIService:
 {{
     "is_correct": true или false,
     "score": число от 0 до 100,
-    "feedback": "Подробная обратная связь на русском",
+    "feedback": "Подробная обратная связь на казахском языке",
     "suggestions": ["совет 1", "совет 2"]
 }}"""
 
@@ -118,7 +120,7 @@ class AIService:
         try:
             return json.loads(self._clean_json(raw))
         except (ValueError, TypeError) as error:
-            raise HTTPException(status_code=503, detail="AI вернул некорректный ответ. Попробуйте ещё раз.") from error
+            raise HTTPException(status_code=503, detail="AI дұрыс емес жауап қайтарды. Қайталап көріңіз.") from error
 
     def explain_error(self, code: str, error: str, level: str) -> dict:
         """Объясняет ошибку простым языком под уровень студента."""
@@ -132,7 +134,8 @@ class AIService:
 
         system_prompt = f"""Ты — терпеливый преподаватель Python.
 Объясняй ошибки простым языком {level_desc}.
-Отвечай строго в формате JSON без лишнего текста."""
+Отвечай строго в формате JSON без лишнего текста.
+Все текстовые поля пиши на казахском языке."""
 
         user_message = f"""Код:
 ```python
@@ -144,7 +147,7 @@ class AIService:
 Верни JSON:
 {{
     "error_type": "тип ошибки (например SyntaxError)",
-    "explanation": "простое объяснение ошибки на русском",
+    "explanation": "простое объяснение ошибки на казахском языке",
     "fix_suggestion": "как конкретно исправить",
     "example": "пример исправленного кода"
 }}"""
@@ -153,7 +156,7 @@ class AIService:
         try:
             return json.loads(self._clean_json(raw))
         except (ValueError, TypeError) as error:
-            raise HTTPException(status_code=503, detail="AI вернул некорректный ответ. Попробуйте ещё раз.") from error
+            raise HTTPException(status_code=503, detail="AI дұрыс емес жауап қайтарды. Қайталап көріңіз.") from error
 
 
 # Единственный экземпляр

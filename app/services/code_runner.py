@@ -14,7 +14,7 @@ class CodeRunner:
         """Возвращает (успех, вывод, ошибка)."""
 
         if not settings.ENABLE_CODE_EXECUTION:
-            return False, "", "Выполнение кода отключено. Используйте AI-проверку или запускайте код локально."
+            return False, "", "Кодты орындау өшірілген. AI-тексеруді пайдаланыңыз немесе кодты өз компьютеріңізде іске қосыңыз."
 
         with tempfile.NamedTemporaryFile(
             mode='w', suffix='.py',
@@ -35,10 +35,10 @@ class CodeRunner:
             return success, result.stdout.strip(), result.stderr.strip()
 
         except subprocess.TimeoutExpired:
-            return False, "", "Превышено время выполнения (5 сек). Проверь на бесконечный цикл."
+            return False, "", "Орындау уақыты асып кетті (5 сек). Шексіз цикл жоқ па, тексеріңіз."
 
         except Exception as e:
-            return False, "", f"Ошибка запуска: {str(e)}"
+            return False, "", f"Іске қосу қатесі: {str(e)}"
 
         finally:
             if os.path.exists(tmp_path):

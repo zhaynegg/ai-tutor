@@ -20,7 +20,7 @@ def check_code(
     access_token: Optional[str] = Cookie(default=None)
 ):
     if not get_current_user(db, access_token):
-        raise HTTPException(status_code=401, detail="Необходима авторизация")
+        raise HTTPException(status_code=401, detail="Алдымен жүйеге кіріңіз")
     # Шаг 1: запускаем код
     success, stdout, stderr = code_runner.run(request.student_code)
     execution_result = stdout if success else stderr
@@ -37,9 +37,9 @@ def check_code(
         if user:
             attempt = Attempt(
                 user_id=user.id,
-                topic=request.topic or "Общее",
+                topic=request.topic or "Жалпы",
                 difficulty=request.difficulty or "beginner",
-                task_title=request.task_title or "Задание",
+                task_title=request.task_title or "Тапсырма",
                 student_code=request.student_code,
                 score=result.get("score", 0),
                 is_correct=result.get("is_correct", False),

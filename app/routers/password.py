@@ -53,7 +53,7 @@ async def send_code(
     if not user:
         raise HTTPException(
             status_code=404,
-            detail="Пользователь с таким email не найден"
+            detail="Бұл email-мен тіркелген пайдаланушы табылмады"
         )
 
     # Удаляем старые коды
@@ -80,10 +80,10 @@ async def send_code(
     if not sent:
         raise HTTPException(
             status_code=500,
-            detail="Ошибка отправки письма. Проверьте email."
+            detail="Хат жіберілмеді. Email-ді тексеріңіз."
         )
 
-    return {"message": "Код отправлен на ваш email", "email": data.email}
+    return {"message": "Код email-ге жіберілді", "email": data.email}
 
 
 @router.post("/verify-code")
@@ -94,7 +94,7 @@ def verify_code(
     """Проверяет правильность кода."""
     user = db.query(User).filter(User.email == data.email).first()
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="Пайдаланушы табылмады")
 
     reset = db.query(PasswordResetCode).filter(
         PasswordResetCode.user_id == user.id,
@@ -103,12 +103,12 @@ def verify_code(
     ).first()
 
     if not reset:
-        raise HTTPException(status_code=400, detail="Неверный код")
+        raise HTTPException(status_code=400, detail="Код қате")
 
     if reset.expires_at < datetime.utcnow():
-        raise HTTPException(status_code=400, detail="Код истёк. Запросите новый.")
+        raise HTTPException(status_code=400, detail="Кодтың мерзімі өтті. Жаңа код сұраңыз.")
 
-    return {"message": "Код верный", "valid": True}
+    return {"message": "Код дұрыс", "valid": True}
 
 
 @router.post("/reset")
@@ -120,12 +120,12 @@ def reset_password(
     if len(data.new_password) < 6:
         raise HTTPException(
             status_code=400,
-            detail="Пароль должен быть минимум 6 символов"
+            detail="Құпиясөз кемінде 6 таңбадан тұруы керек"
         )
 
     user = db.query(User).filter(User.email == data.email).first()
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="Пайдаланушы табылмады")
 
     reset = db.query(PasswordResetCode).filter(
         PasswordResetCode.user_id == user.id,
@@ -134,7 +134,7 @@ def reset_password(
     ).first()
 
     if not reset or reset.expires_at < datetime.utcnow():
-        raise HTTPException(status_code=400, detail="Код недействителен")
+        raise HTTPException(status_code=400, detail="Код жарамсыз")
 
     # Меняем пароль
     user.hashed_password = hash_password(data.new_password)
@@ -143,4 +143,4 @@ def reset_password(
     reset.is_used = True
     db.commit()
 
-    return {"message": "Пароль успешно изменён!"}
+    return {"message": "Құпиясөз сәтті өзгертілді!"}

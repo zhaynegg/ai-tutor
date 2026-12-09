@@ -57,8 +57,8 @@ class EmailJSTests(unittest.IsolatedAsyncioTestCase):
         recipient = "student@another-provider.example"
         messages = []
         flows = (
-            (mail_service.send_verification_email, "Подтверждение email", "Подтверждение email"),
-            (mail_service.send_reset_email, "Восстановление пароля", "Код восстановления пароля"),
+            (mail_service.send_verification_email, "Email растау", "Email растау коды"),
+            (mail_service.send_reset_email, "Құпиясөзді қалпына келтіру", "Құпиясөзді қалпына келтіру коды"),
         )
         for sender, title, subject_label in flows:
             with self.subTest(sender=sender.__name__):

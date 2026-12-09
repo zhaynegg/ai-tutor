@@ -18,9 +18,9 @@ def require_admin(db: Session, token: Optional[str]) -> User:
     """Проверяет что пользователь — администратор."""
     user = get_current_user(db, token)
     if not user:
-        raise HTTPException(status_code=401, detail="Необходима авторизация")
+        raise HTTPException(status_code=401, detail="Алдымен жүйеге кіріңіз")
     if not user.is_admin:
-        raise HTTPException(status_code=403, detail="Доступ запрещён")
+        raise HTTPException(status_code=403, detail="Қолжетімділік жоқ")
     return user
 
 
@@ -110,7 +110,7 @@ def toggle_admin(
     require_admin(db, access_token)
     target = db.query(User).filter(User.id == user_id).first()
     if not target:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="Пайдаланушы табылмады")
     target.is_admin = not target.is_admin
     db.commit()
     return {"is_admin": target.is_admin}
@@ -126,7 +126,7 @@ def delete_user(
     require_admin(db, access_token)
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="Пайдаланушы табылмады")
 
     from app.models.db_models import DiagnosticResult, PasswordResetCode
     from sqlalchemy import text
@@ -145,7 +145,7 @@ def delete_user(
 
     db.delete(user)
     db.commit()
-    return {"message": "Пользователь удалён"}
+    return {"message": "Пайдаланушы жойылды"}
 
 
 # ── КУРСЫ ─────────────────────────────────────────
@@ -214,7 +214,7 @@ def delete_course(
     require_admin(db, access_token)
     course = db.query(Course).filter(Course.id == course_id).first()
     if not course:
-        raise HTTPException(status_code=404, detail="Курс не найден")
+        raise HTTPException(status_code=404, detail="Курс табылмады")
 
     # Удаляем уроки и прогресс
     for lesson in course.lessons:
@@ -225,7 +225,7 @@ def delete_course(
 
     db.delete(course)
     db.commit()
-    return {"message": "Курс удалён"}
+    return {"message": "Курс жойылды"}
 
 
 # ── УРОКИ ─────────────────────────────────────────
@@ -245,7 +245,7 @@ async def edit_course(
 
     course = db.query(Course).filter(Course.id == course_id).first()
     if not course:
-        raise HTTPException(status_code=404, detail="Курс не найден")
+        raise HTTPException(status_code=404, detail="Курс табылмады")
 
     return templates.TemplateResponse(
         request=request,
@@ -297,11 +297,11 @@ def delete_lesson(
     require_admin(db, access_token)
     lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
     if not lesson:
-        raise HTTPException(status_code=404, detail="Урок не найден")
+        raise HTTPException(status_code=404, detail="Сабақ табылмады")
 
     db.query(LessonProgress).filter(
         LessonProgress.lesson_id == lesson_id
     ).delete()
     db.delete(lesson)
     db.commit()
-    return {"message": "Урок удалён"}
+    return {"message": "Сабақ жойылды"}

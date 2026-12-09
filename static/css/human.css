@@ -550,3 +550,7 @@ code:not(.code-content), .theory-content code { color: var(--text-primary); back
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Quiz result */
+.result-tips { display: flex; flex-direction: column; gap: 10px; padding-left: 20px; color: var(--text-secondary); line-height: 1.7; }
+.btn-group form { margin: 0; }

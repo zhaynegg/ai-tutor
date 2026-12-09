@@ -69,7 +69,7 @@ async def course_detail(
     course = db.query(Course).filter(Course.id == course_id).first()
 
     if not course:
-        raise HTTPException(status_code=404, detail="Курс не найден")
+        raise HTTPException(status_code=404, detail="Курс табылмады")
 
     # Прогресс по каждому уроку
     lessons_with_progress = []
@@ -114,7 +114,7 @@ async def lesson_page(
     ).first()
 
     if not lesson:
-        raise HTTPException(status_code=404, detail="Урок не найден")
+        raise HTTPException(status_code=404, detail="Сабақ табылмады")
 
     # Прогресс по этому уроку
     progress = None
@@ -158,11 +158,11 @@ def check_lesson_code(
     """Проверяет код задания урока и сохраняет прогресс."""
     user = get_current_user(db, access_token)
     if not user:
-        raise HTTPException(status_code=401, detail="Необходима авторизация")
+        raise HTTPException(status_code=401, detail="Алдымен жүйеге кіріңіз")
 
     lesson = db.query(Lesson).filter(Lesson.id == data.lesson_id, Lesson.course_id == data.course_id).first()
     if not lesson:
-        raise HTTPException(status_code=404, detail="Урок не найден")
+        raise HTTPException(status_code=404, detail="Сабақ табылмады")
 
     # Запускаем код
     success, stdout, stderr = code_runner.run(data.code)

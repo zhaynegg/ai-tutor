@@ -35,10 +35,10 @@ async def register(data: UserRegister, db: Session = Depends(get_db)):
         db.delete(verification)
         db.delete(user)
         db.commit()
-        raise HTTPException(status_code=503, detail="Не удалось отправить письмо. Попробуйте регистрацию позже.")
+        raise HTTPException(status_code=503, detail="Хат жіберілмеді. Тіркелуді кейінірек қайталап көріңіз.")
 
     return {
-        "message": "Регистрация прошла успешно! Проверьте email для подтверждения.",
+        "message": "Тіркелу сәтті өтті! Растау үшін email-ді тексеріңіз.",
         "username": user.username,
         "email": user.email
     }
@@ -55,7 +55,7 @@ def verify_email(
     user = db.query(User).filter(User.username == username).first()
     if not user:
         from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(status_code=404, detail="Пайдаланушы табылмады")
 
     verification = db.query(EmailVerification).filter(
         EmailVerification.user_id == user.id,
@@ -65,18 +65,18 @@ def verify_email(
 
     if not verification:
         from fastapi import HTTPException
-        raise HTTPException(status_code=400, detail="Неверный код")
+        raise HTTPException(status_code=400, detail="Код қате")
 
     if verification.expires_at < datetime.utcnow():
         from fastapi import HTTPException
-        raise HTTPException(status_code=400, detail="Код истёк")
+        raise HTTPException(status_code=400, detail="Кодтың мерзімі өтті")
 
     # Подтверждаем
     user.is_verified = True
     verification.is_used = True
     db.commit()
 
-    return {"message": "Email подтверждён! Теперь вы можете войти."}
+    return {"message": "Email расталды! Енді жүйеге кіре аласыз."}
 
 
 @router.post("/login")
@@ -91,11 +91,11 @@ def login(data: UserLogin, response: Response, db: Session = Depends(get_db)):
         max_age=86400,
         samesite="lax"
     )
-    return {"message": "Вход выполнен!", "username": data.username}
+    return {"message": "Жүйеге кірдіңіз!", "username": data.username}
 
 
 @router.post("/logout")
 def logout(response: Response):
     """Выход."""
     response.delete_cookie("access_token")
-    return {"message": "Выход выполнен"}
+    return {"message": "Жүйеден шықтыңыз"}

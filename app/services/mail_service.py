@@ -41,7 +41,7 @@ async def send_reset_email(to_email: str, code: str, username: str) -> bool:
     try:
         # Создаём письмо
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"Bilim Al — Код восстановления пароля: {code}"
+        msg["Subject"] = f"Bilim Al — Құпиясөзді қалпына келтіру коды: {code}"
         msg["From"]    = settings.MAIL_FROM
         msg["To"]      = to_email
 
@@ -62,11 +62,11 @@ async def send_reset_email(to_email: str, code: str, username: str) -> bool:
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px;
                         padding:32px; margin-bottom:24px">
                 <h2 style="font-size:18px; font-weight:600; color:#0f172a; margin:0 0 8px">
-                    Восстановление пароля
+                    Құпиясөзді қалпына келтіру
                 </h2>
                 <p style="color:#64748b; font-size:14px; margin:0 0 24px; line-height:1.6">
-                    Привет, <strong>{username}</strong>! Вы запросили восстановление пароля.
-                    Используйте код ниже для входа:
+                    Сәлем, <strong>{username}</strong>! Сіз құпиясөзді қалпына келтіруді сұрадыңыз.
+                    Төмендегі кодты енгізіңіз:
                 </p>
 
                 <div style="background:#ffffff; border:2px solid #2563eb; border-radius:12px;
@@ -78,13 +78,13 @@ async def send_reset_email(to_email: str, code: str, username: str) -> bool:
                 </div>
 
                 <p style="color:#94a3b8; font-size:12px; margin:0; text-align:center">
-                    Код действителен 15 минут. Если вы не запрашивали сброс пароля —
-                    просто проигнорируйте это письмо.
+                    Код 15 минут жарамды. Егер сіз құпиясөзді қалпына келтіруді сұрамаған болсаңыз —
+                    бұл хатты елемеңіз.
                 </p>
             </div>
 
             <p style="color:#cbd5e1; font-size:12px; text-align:center; margin:0">
-                © 2025 Bilim Al — Интеллектуальная система обучения
+                © 2025 Bilim Al — Python-ды қазақ тілінде үйрену
             </p>
         </div>
         """
@@ -106,7 +106,7 @@ async def send_verification_email(to_email: str, code: str, username: str) -> bo
     username = escape(username)
     try:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"Bilim Al — Подтверждение email: {code}"
+        msg["Subject"] = f"Bilim Al — Email растау коды: {code}"
         msg["From"]    = settings.MAIL_FROM
         msg["To"]      = to_email
 
@@ -126,11 +126,11 @@ async def send_verification_email(to_email: str, code: str, username: str) -> bo
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px;
                         padding:32px; margin-bottom:24px">
                 <h2 style="font-size:18px; font-weight:600; color:#0f172a; margin:0 0 8px">
-                    Подтверждение email
+                    Email растау
                 </h2>
                 <p style="color:#64748b; font-size:14px; margin:0 0 24px; line-height:1.6">
-                    Привет, <strong>{username}</strong>! Добро пожаловать в Bilim Al.
-                    Введите код ниже чтобы подтвердить ваш email:
+                    Сәлем, <strong>{username}</strong>! Bilim Al-ға қош келдіңіз.
+                    Email-ді растау үшін төмендегі кодты енгізіңіз:
                 </p>
 
                 <div style="background:#ffffff; border:2px solid #16a34a; border-radius:12px;
@@ -142,12 +142,12 @@ async def send_verification_email(to_email: str, code: str, username: str) -> bo
                 </div>
 
                 <p style="color:#94a3b8; font-size:12px; margin:0; text-align:center">
-                    Код действителен 15 минут.
+                    Код 15 минут жарамды.
                 </p>
             </div>
 
             <p style="color:#cbd5e1; font-size:12px; text-align:center; margin:0">
-                © 2025 Bilim Al — Интеллектуальная система обучения
+                © 2025 Bilim Al — Python-ды қазақ тілінде үйрену
             </p>
         </div>
         """
@@ -174,9 +174,9 @@ async def deliver_email(msg, *, code=None, username="", purpose=None):
         if not code or purpose not in ("verification", "reset"):
             raise EmailConfigurationError("EmailJS requires a code and email purpose")
         title, message = (
-            ("Подтверждение email", "Введите этот код, чтобы подтвердить email и завершить регистрацию.")
+            ("Email растау", "Email-ді растап, тіркелуді аяқтау үшін осы кодты енгізіңіз.")
             if purpose == "verification" else
-            ("Восстановление пароля", "Введите этот код, чтобы восстановить пароль.")
+            ("Құпиясөзді қалпына келтіру", "Құпиясөзді қалпына келтіру үшін осы кодты енгізіңіз.")
         )
         payload = {
             "service_id": settings.EMAILJS_SERVICE_ID,

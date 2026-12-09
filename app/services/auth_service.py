@@ -15,7 +15,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def hash_password(password: str) -> str:
     if len(password.encode("utf-8")) > 72:
-        raise HTTPException(status_code=400, detail="Пароль должен быть не длиннее 72 байт")
+        raise HTTPException(status_code=400, detail="Құпиясөз 72 байттан аспауы керек")
     return pwd_context.hash(password)
 
 
@@ -48,9 +48,9 @@ def decode_token(token: str) -> Optional[str]:
 def register_user(db: Session, data: UserRegister) -> User:
     """Регистрирует нового пользователя."""
     if db.query(User).filter(User.username == data.username).first():
-        raise HTTPException(status_code=400, detail="Это имя пользователя занято")
+        raise HTTPException(status_code=400, detail="Бұл пайдаланушы аты бос емес")
     if db.query(User).filter(User.email == data.email).first():
-        raise HTTPException(status_code=400, detail="Этот email уже зарегистрирован")
+        raise HTTPException(status_code=400, detail="Бұл email бұрын тіркелген")
 
     user = User(
         username=data.username,
@@ -70,13 +70,13 @@ def login_user(db: Session, username: str, password: str) -> str:
     """Проверяет данные и возвращает JWT токен."""
     user = db.query(User).filter(User.username == username).first()
     if not user or not verify_password(password, user.hashed_password):
-        raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        raise HTTPException(status_code=401, detail="Логин немесе құпиясөз қате")
 
     # Проверяем подтверждён ли email
     if not user.is_verified:
         raise HTTPException(
             status_code=403,
-            detail=f"Email не подтверждён|{user.email}"
+            detail=f"Email расталмаған|{user.email}"
         )
 
     return create_token(user.username)

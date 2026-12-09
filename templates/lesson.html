@@ -153,7 +153,7 @@ async function getHint() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                message: `Задание: ${LESSON_TASK}\n\nМой код:\n${code || '(пустой)'}\n\nДай подсказку но НЕ пиши готовый ответ!`,
+                message: `Тапсырма: ${LESSON_TASK}\n\nМенің кодым:\n${code || '(бос)'}\n\nКеңес бер, бірақ дайын жауапты ЖАЗБА!`,
                 history: []
             })
         });

@@ -19,7 +19,7 @@ def generate_task(
     access_token: Optional[str] = Cookie(default=None)
 ):
     if not get_current_user(db, access_token):
-        raise HTTPException(status_code=401, detail="Необходима авторизация")
+        raise HTTPException(status_code=401, detail="Алдымен жүйеге кіріңіз")
     try:
         result = ai_service.generate_task(
             topic=request.topic,
@@ -28,7 +28,7 @@ def generate_task(
         )
         return TaskResponse(
             task_id=str(uuid.uuid4()),
-            title=result.get("title", "Задание"),
+            title=result.get("title", "Тапсырма"),
             description=result.get("description", ""),
             difficulty=request.difficulty,
             hints=result.get("hints", []),

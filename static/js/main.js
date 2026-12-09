@@ -124,7 +124,7 @@ async function explainError() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 code,
-                error_message: 'Найди и объясни ошибку в коде',
+                error_message: 'Кодтағы қатені тауып, түсіндір',
                 student_level: 'beginner'
             })
         });

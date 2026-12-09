@@ -13,7 +13,7 @@ router = APIRouter(prefix="/explainer", tags=["Explainer"])
 @router.post("/explain_error", response_model=ExplainErrorResponse)
 def explain_error(request: ExplainErrorRequest, db: Session = Depends(get_db), access_token: Optional[str] = Cookie(default=None)):
     if not get_current_user(db, access_token):
-        raise HTTPException(status_code=401, detail="Необходима авторизация")
+        raise HTTPException(status_code=401, detail="Алдымен жүйеге кіріңіз")
     try:
         result = ai_service.explain_error(
             code=request.code,
