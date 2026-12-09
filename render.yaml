@@ -12,7 +12,9 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: bilim-al-db
+          property: connectionString
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: GROQ_API_KEY
@@ -27,3 +29,9 @@ services:
       # can be added under Environment in the Render dashboard.
       - key: ENABLE_CODE_EXECUTION
         value: "false"
+
+databases:
+  - name: bilim-al-db
+    plan: free
+    databaseName: bilim_al
+    user: bilim_al
